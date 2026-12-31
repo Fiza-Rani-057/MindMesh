@@ -5,6 +5,7 @@ const cookieParser = require("cookie-parser");
 const helmet = require("helmet");
 const noteRoutes = require("./routers/noteRoutes.js");
 const bookmarkRoutes = require("./routers/bookmarkRoutes");
+const documentRoutes = require("./routers/documentRoute.js");
 
 const connectDB = require("./config/db.js");
 const authRoutes = require("./routers/authRoute.js");
@@ -31,6 +32,7 @@ app.use(cookieParser());
 app.use("/api/auth", authRoutes);
 app.use("/api/notes", noteRoutes);
 app.use("/api/bookmarks", bookmarkRoutes);
+app.use("/api/documents", documentRoutes);
 // Default route
 app.get("/", (req, res) => {
     res.send("MindMesh API is running!");
