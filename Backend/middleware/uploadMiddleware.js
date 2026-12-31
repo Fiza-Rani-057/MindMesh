@@ -1,3 +1,4 @@
+
 const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
@@ -17,21 +18,24 @@ const storage = multer.diskStorage({
     const uniqueName =
       Date.now() + "-" + Math.round(Math.random() * 1e9);
 
-    cb(null, uniqueName + path.extname(file.originalname));
+    cb(null, uniqueName + path.extname(file.originalname).toLowerCase());
   },
 });
 
 const fileFilter = (req, file, cb) => {
-  const allowedTypes = [
-    "application/pdf",
-    "application/msword",
-    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-  ];
+  const allowedTypes = {
+    ".pdf": "application/pdf",
+    ".doc": "application/msword",
+    ".docx":
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  };
 
-  if (allowedTypes.includes(file.mimetype)) {
+  const extension = path.extname(file.originalname).toLowerCase();
+
+  if (allowedTypes[extension] === file.mimetype) {
     cb(null, true);
   } else {
-    cb(new Error("Only PDF and Word documents are allowed"));
+    cb(new Error("Only PDF, DOC and DOCX files are allowed"));
   }
 };
 
