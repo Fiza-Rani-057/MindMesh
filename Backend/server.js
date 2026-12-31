@@ -1,0 +1,40 @@
+const express = require("express");
+const dotenv = require("dotenv");
+const cors = require("cors");
+const cookieParser = require("cookie-parser");
+const helmet = require("helmet");
+
+const connectDB = require("./config/db.js");
+const authRoutes = require("./routers/authRoute.js");
+
+dotenv.config();
+
+// Connect MongoDB
+connectDB();
+
+const app = express();
+
+// Middlewares
+app.use(helmet());
+
+app.use(cors({
+    origin: "http://localhost:5173",
+    credentials: true,
+}));
+
+app.use(express.json());
+app.use(cookieParser());
+
+// Routes
+app.use("/api/auth", authRoutes);
+
+// Default route
+app.get("/", (req, res) => {
+    res.send("MindMesh API is running!");
+});
+
+const PORT = process.env.PORT || 5000;
+
+app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
+});
