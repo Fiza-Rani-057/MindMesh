@@ -10,6 +10,7 @@ const collectionRoutes = require("./routers/collectionRoute");
 const tagRoutes = require("./routers/TagRouters.js");
 const favoriteRoutes = require("./routers/favoriteRoutes.js");
 const searchRoutes = require("./routers/searchRoutes.js");
+const activityRoutes = require("./routers/activityRoute");
 
 const connectDB = require("./config/db.js");
 const authRoutes = require("./routers/authRoute.js");
@@ -41,6 +42,7 @@ app.use("/api/documents", documentRoutes);
 app.use("/api/collections", collectionRoutes);
 app.use("/api/favorites", favoriteRoutes);
 app.use("/api/search", searchRoutes);
+app.use("/api/activities", activityRoutes);
 // Default route
 app.get("/", (req, res) => {
     res.send("MindMesh API is running!");
