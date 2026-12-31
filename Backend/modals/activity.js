@@ -31,6 +31,7 @@ const activitySchema = new mongoose.Schema(
         "document",
         "collection",
         "tag",
+        "journal"
       ],
     },
 

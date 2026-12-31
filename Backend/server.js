@@ -17,7 +17,7 @@ const connectDB = require("./config/db.js");
 const authRoutes = require("./routers/authRoute.js");
 const adminRoutes = require("./routers/adminRoute.js");
 const knowledgeGraphRoutes = require("./routers/KnowledgeRoute.js");
-
+const journalRoutes = require("./routers/journalRouter.js");
 dotenv.config();
 
 // Connect MongoDB
@@ -50,6 +50,7 @@ app.use("/api/profile", profileRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/knowledge-graph", knowledgeGraphRoutes);
+app.use("/api/journals", journalRoutes);
 // Default route
 app.get("/", (req, res) => {
     res.send("MindMesh API is running!");
