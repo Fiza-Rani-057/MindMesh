@@ -1,4 +1,3 @@
-
 const mongoose = require("mongoose");
 
 const noteSchema = new mongoose.Schema(
@@ -20,7 +19,7 @@ const noteSchema = new mongoose.Schema(
       required: true,
     },
 
-    collection: {
+    collectionId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Collection",
       default: null,
@@ -38,7 +37,7 @@ const noteSchema = new mongoose.Schema(
       default: false,
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 module.exports = mongoose.model("Note", noteSchema);

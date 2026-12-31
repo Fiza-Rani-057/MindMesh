@@ -1,4 +1,5 @@
 
+
 const Bookmark = require("../modals/bookmark.js");
 const Collection = require("../modals/Collection.js");
 const Activity = require("../modals/activity.js");
@@ -6,7 +7,7 @@ const Activity = require("../modals/activity.js");
 // CREATE BOOKMARK
 const createBookmark = async (req, res) => {
   try {
-    const { title, url, description, tags, collection } = req.body;
+    const { title, url, description, tags, collectionId } = req.body;
 
     if (!title || !url) {
       return res.status(400).json({
@@ -14,9 +15,9 @@ const createBookmark = async (req, res) => {
       });
     }
 
-    if (collection) {
+    if (collectionId) {
       const existingCollection = await Collection.findOne({
-        _id: collection,
+        _id: collectionId,
         user: req.user.id,
       });
 
@@ -32,7 +33,7 @@ const createBookmark = async (req, res) => {
       url,
       description,
       tags,
-      collection: collection || null,
+      collectionId: collectionId || null,
       user: req.user.id,
     });
 
@@ -58,7 +59,7 @@ const getBookmarks = async (req, res) => {
     const bookmarks = await Bookmark.find({
       user: req.user.id,
     })
-      .populate("collection", "name color")
+      .populate("collectionId", "name color")
       .sort({ createdAt: -1 });
 
     res.status(200).json({
@@ -76,7 +77,7 @@ const getBookmark = async (req, res) => {
     const bookmark = await Bookmark.findOne({
       _id: req.params.id,
       user: req.user.id,
-    }).populate("collection", "name color");
+    }).populate("collectionId", "name color");
 
     if (!bookmark) {
       return res.status(404).json({
@@ -93,7 +94,7 @@ const getBookmark = async (req, res) => {
 // UPDATE BOOKMARK
 const updateBookmark = async (req, res) => {
   try {
-    const { title, url, description, tags, isFavorite, collection } = req.body;
+    const { title, url, description, tags, isFavorite, collectionId } = req.body;
 
     const updates = {};
 
@@ -103,12 +104,12 @@ const updateBookmark = async (req, res) => {
     if (tags !== undefined) updates.tags = tags;
     if (isFavorite !== undefined) updates.isFavorite = isFavorite;
 
-    if (collection !== undefined) {
-      if (collection === null || collection === "") {
-        updates.collection = null;
+    if (collectionId !== undefined) {
+      if (collectionId === null || collectionId === "") {
+        updates.collectionId = null;
       } else {
         const existingCollection = await Collection.findOne({
-          _id: collection,
+          _id: collectionId,
           user: req.user.id,
         });
 
@@ -118,7 +119,7 @@ const updateBookmark = async (req, res) => {
           });
         }
 
-        updates.collection = collection;
+        updates.collectionId = collectionId;
       }
     }
 
@@ -135,7 +136,7 @@ const updateBookmark = async (req, res) => {
       },
       { $set: updates },
       { new: true, runValidators: true }
-    ).populate("collection", "name color");
+    ).populate("collectionId", "name color");
 
     if (!bookmark) {
       return res.status(404).json({

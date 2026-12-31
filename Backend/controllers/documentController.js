@@ -1,4 +1,5 @@
 const Document = require("../modals/document.js");
+const Collection = require("../modals/Collection.js");
 const Activity = require("../modals/activity.js");
 const fs = require("fs");
 const path = require("path");
@@ -6,12 +7,26 @@ const path = require("path");
 // UPLOAD DOCUMENT
 const uploadDocument = async (req, res) => {
   try {
-    const { title, tags } = req.body;
+    const { title, tags, collectionId } = req.body;
 
     if (!req.file) {
       return res.status(400).json({
         message: "Please upload a document",
       });
+    }
+
+    // CHECK COLLECTION
+    if (collectionId) {
+      const existingCollection = await Collection.findOne({
+        _id: collectionId,
+        user: req.user.id,
+      });
+
+      if (!existingCollection) {
+        return res.status(404).json({
+          message: "Collection not found",
+        });
+      }
     }
 
     const document = await Document.create({
@@ -21,6 +36,7 @@ const uploadDocument = async (req, res) => {
       fileType: req.file.mimetype,
       fileSize: req.file.size,
       tags: tags ? JSON.parse(tags) : [],
+      collectionId: collectionId || null,
       user: req.user.id,
     });
 
@@ -36,7 +52,9 @@ const uploadDocument = async (req, res) => {
       document,
     });
   } catch (error) {
-    if (req.file) fs.unlink(req.file.path, () => {});
+    if (req.file && fs.existsSync(req.file.path)) {
+      fs.unlink(req.file.path, () => {});
+    }
 
     res.status(500).json({
       message: error.message,
@@ -49,7 +67,9 @@ const getDocuments = async (req, res) => {
   try {
     const documents = await Document.find({
       user: req.user.id,
-    }).sort({ createdAt: -1 });
+    })
+      .populate("collectionId", "name color")
+      .sort({ createdAt: -1 });
 
     res.status(200).json({
       count: documents.length,
@@ -66,7 +86,7 @@ const getDocument = async (req, res) => {
     const document = await Document.findOne({
       _id: req.params.id,
       user: req.user.id,
-    });
+    }).populate("collectionId", "name color");
 
     if (!document) {
       return res.status(404).json({
@@ -83,7 +103,7 @@ const getDocument = async (req, res) => {
 // UPDATE DOCUMENT
 const updateDocument = async (req, res) => {
   try {
-    const { title, tags } = req.body;
+    const { title, tags, collectionId } = req.body;
     const updates = {};
 
     if (title !== undefined) {
@@ -100,9 +120,29 @@ const updateDocument = async (req, res) => {
       updates.tags = tags;
     }
 
+    // UPDATE COLLECTION
+    if (collectionId !== undefined) {
+      if (collectionId === null || collectionId === "") {
+        updates.collectionId = null;
+      } else {
+        const existingCollection = await Collection.findOne({
+          _id: collectionId,
+          user: req.user.id,
+        });
+
+        if (!existingCollection) {
+          return res.status(404).json({
+            message: "Collection not found",
+          });
+        }
+
+        updates.collectionId = collectionId;
+      }
+    }
+
     if (Object.keys(updates).length === 0) {
       return res.status(400).json({
-        message: "Please provide title or tags to update",
+        message: "Please provide data to update",
       });
     }
 
@@ -113,7 +153,7 @@ const updateDocument = async (req, res) => {
       },
       { $set: updates },
       { new: true, runValidators: true }
-    );
+    ).populate("collectionId", "name color");
 
     if (!document) {
       return res.status(404).json({

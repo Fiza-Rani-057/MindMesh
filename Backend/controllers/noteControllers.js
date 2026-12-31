@@ -6,7 +6,7 @@ const Activity = require("../modals/activity.js");
 // CREATE NOTE
 const createNote = async (req, res) => {
   try {
-    const { title, content, tags, collection } = req.body;
+    const { title, content, tags, collectionId } = req.body;
 
     if (!title || !content) {
       return res.status(400).json({
@@ -14,9 +14,9 @@ const createNote = async (req, res) => {
       });
     }
 
-    if (collection) {
+    if (collectionId) {
       const existingCollection = await Collection.findOne({
-        _id: collection,
+        _id: collectionId,
         user: req.user.id,
       });
 
@@ -31,7 +31,7 @@ const createNote = async (req, res) => {
       title,
       content,
       tags,
-      collection: collection || null,
+      collectionId: collectionId || null,
       user: req.user.id,
     });
 
@@ -57,7 +57,7 @@ const getNotes = async (req, res) => {
     const notes = await Note.find({
       user: req.user.id,
     })
-      .populate("collection", "name color")
+      .populate("collectionId", "name color")
       .sort({ createdAt: -1 });
 
     res.status(200).json({
@@ -75,7 +75,7 @@ const getNote = async (req, res) => {
     const note = await Note.findOne({
       _id: req.params.id,
       user: req.user.id,
-    }).populate("collection", "name color");
+    }).populate("collectionId", "name color");
 
     if (!note) {
       return res.status(404).json({
@@ -92,7 +92,7 @@ const getNote = async (req, res) => {
 // UPDATE NOTE
 const updateNote = async (req, res) => {
   try {
-    const { title, content, tags, isFavorite, collection } = req.body;
+    const { title, content, tags, isFavorite, collectionId } = req.body;
 
     const updates = {};
 
@@ -101,12 +101,12 @@ const updateNote = async (req, res) => {
     if (tags !== undefined) updates.tags = tags;
     if (isFavorite !== undefined) updates.isFavorite = isFavorite;
 
-    if (collection !== undefined) {
-      if (collection === null || collection === "") {
-        updates.collection = null;
+    if (collectionId !== undefined) {
+      if (collectionId === null || collectionId === "") {
+        updates.collectionId = null;
       } else {
         const existingCollection = await Collection.findOne({
-          _id: collection,
+          _id: collectionId,
           user: req.user.id,
         });
 
@@ -116,7 +116,7 @@ const updateNote = async (req, res) => {
           });
         }
 
-        updates.collection = collection;
+        updates.collectionId = collectionId;
       }
     }
 
@@ -133,7 +133,7 @@ const updateNote = async (req, res) => {
       },
       { $set: updates },
       { new: true, runValidators: true }
-    ).populate("collection", "name color");
+    ).populate("collectionId", "name color");
 
     if (!note) {
       return res.status(404).json({

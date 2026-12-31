@@ -1,4 +1,3 @@
-
 const Collection = require("../modals/Collection.js");
 const Note = require("../modals/note.js");
 const Bookmark = require("../modals/bookmark.js");
@@ -63,17 +62,17 @@ const getCollection = async (req, res) => {
 
     const [notes, bookmarks, documents] = await Promise.all([
       Note.find({
-        collection: collection._id,
+        collectionId: collection._id,
         user: req.user.id,
       }),
 
       Bookmark.find({
-        collection: collection._id,
+        collectionId: collection._id,
         user: req.user.id,
       }),
 
       Document.find({
-        collection: collection._id,
+        collectionId: collection._id,
         user: req.user.id,
       }),
     ]);
@@ -154,18 +153,18 @@ const deleteCollection = async (req, res) => {
 
     await Promise.all([
       Note.updateMany(
-        { collection: collection._id, user: req.user.id },
-        { $set: { collection: null } }
+        { collectionId: collection._id, user: req.user.id },
+        { $set: { collectionId: null } }
       ),
 
       Bookmark.updateMany(
-        { collection: collection._id, user: req.user.id },
-        { $set: { collection: null } }
+        { collectionId: collection._id, user: req.user.id },
+        { $set: { collectionId: null } }
       ),
 
       Document.updateMany(
-        { collection: collection._id, user: req.user.id },
-        { $set: { collection: null } }
+        { collectionId: collection._id, user: req.user.id },
+        { $set: { collectionId: null } }
       ),
     ]);
 

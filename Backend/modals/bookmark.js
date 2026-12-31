@@ -1,4 +1,3 @@
-
 const mongoose = require("mongoose");
 
 const bookmarkSchema = new mongoose.Schema(
@@ -25,8 +24,7 @@ const bookmarkSchema = new mongoose.Schema(
       ref: "User",
       required: true,
     },
-
-    collection: {
+    collectionId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Collection",
       default: null,
@@ -44,7 +42,7 @@ const bookmarkSchema = new mongoose.Schema(
       default: false,
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 module.exports = mongoose.model("Bookmark", bookmarkSchema);
