@@ -1,3 +1,4 @@
+
 const mongoose = require("mongoose");
 
 const bookmarkSchema = new mongoose.Schema(
@@ -23,6 +24,12 @@ const bookmarkSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
       required: true,
+    },
+
+    collection: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Collection",
+      default: null,
     },
 
     tags: [

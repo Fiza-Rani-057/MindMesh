@@ -1,4 +1,8 @@
+
 const Collection = require("../modals/Collection.js");
+const Note = require("../modals/note.js");
+const Bookmark = require("../modals/bookmark.js");
+const Document = require("../modals/document.js");
 
 // CREATE COLLECTION
 const createCollection = async (req, res) => {
@@ -43,7 +47,7 @@ const getCollections = async (req, res) => {
   }
 };
 
-// GET SINGLE COLLECTION
+// GET SINGLE COLLECTION WITH RESOURCES
 const getCollection = async (req, res) => {
   try {
     const collection = await Collection.findOne({
@@ -57,7 +61,37 @@ const getCollection = async (req, res) => {
       });
     }
 
-    res.status(200).json({ collection });
+    const [notes, bookmarks, documents] = await Promise.all([
+      Note.find({
+        collection: collection._id,
+        user: req.user.id,
+      }),
+
+      Bookmark.find({
+        collection: collection._id,
+        user: req.user.id,
+      }),
+
+      Document.find({
+        collection: collection._id,
+        user: req.user.id,
+      }),
+    ]);
+
+    res.status(200).json({
+      collection,
+      resources: {
+        notes,
+        bookmarks,
+        documents,
+      },
+      counts: {
+        notes: notes.length,
+        bookmarks: bookmarks.length,
+        documents: documents.length,
+        total: notes.length + bookmarks.length + documents.length,
+      },
+    });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
@@ -107,7 +141,7 @@ const updateCollection = async (req, res) => {
 // DELETE COLLECTION
 const deleteCollection = async (req, res) => {
   try {
-    const collection = await Collection.findOneAndDelete({
+    const collection = await Collection.findOne({
       _id: req.params.id,
       user: req.user.id,
     });
@@ -118,8 +152,27 @@ const deleteCollection = async (req, res) => {
       });
     }
 
+    await Promise.all([
+      Note.updateMany(
+        { collection: collection._id, user: req.user.id },
+        { $set: { collection: null } }
+      ),
+
+      Bookmark.updateMany(
+        { collection: collection._id, user: req.user.id },
+        { $set: { collection: null } }
+      ),
+
+      Document.updateMany(
+        { collection: collection._id, user: req.user.id },
+        { $set: { collection: null } }
+      ),
+    ]);
+
+    await Collection.findByIdAndDelete(collection._id);
+
     res.status(200).json({
-      message: "Collection deleted successfully",
+      message: "Collection deleted successfully. Linked resources are safe.",
     });
   } catch (error) {
     res.status(500).json({ message: error.message });

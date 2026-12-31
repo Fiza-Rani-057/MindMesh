@@ -1,20 +1,37 @@
+
 const Note = require("../modals/note.js");
+const Collection = require("../modals/Collection.js");
 const Activity = require("../modals/activity.js");
 
 // CREATE NOTE
 const createNote = async (req, res) => {
   try {
-    const { title, content, tags } = req.body;
+    const { title, content, tags, collection } = req.body;
 
     if (!title || !content) {
       return res.status(400).json({
         message: "Title and content are required",
       });
     }
+
+    if (collection) {
+      const existingCollection = await Collection.findOne({
+        _id: collection,
+        user: req.user.id,
+      });
+
+      if (!existingCollection) {
+        return res.status(404).json({
+          message: "Collection not found",
+        });
+      }
+    }
+
     const note = await Note.create({
       title,
       content,
       tags,
+      collection: collection || null,
       user: req.user.id,
     });
 
@@ -39,7 +56,9 @@ const getNotes = async (req, res) => {
   try {
     const notes = await Note.find({
       user: req.user.id,
-    }).sort({ createdAt: -1 });
+    })
+      .populate("collection", "name color")
+      .sort({ createdAt: -1 });
 
     res.status(200).json({
       count: notes.length,
@@ -56,7 +75,7 @@ const getNote = async (req, res) => {
     const note = await Note.findOne({
       _id: req.params.id,
       user: req.user.id,
-    });
+    }).populate("collection", "name color");
 
     if (!note) {
       return res.status(404).json({
@@ -73,16 +92,48 @@ const getNote = async (req, res) => {
 // UPDATE NOTE
 const updateNote = async (req, res) => {
   try {
-    const { title, content, tags, isFavorite } = req.body;
+    const { title, content, tags, isFavorite, collection } = req.body;
+
+    const updates = {};
+
+    if (title !== undefined) updates.title = title;
+    if (content !== undefined) updates.content = content;
+    if (tags !== undefined) updates.tags = tags;
+    if (isFavorite !== undefined) updates.isFavorite = isFavorite;
+
+    if (collection !== undefined) {
+      if (collection === null || collection === "") {
+        updates.collection = null;
+      } else {
+        const existingCollection = await Collection.findOne({
+          _id: collection,
+          user: req.user.id,
+        });
+
+        if (!existingCollection) {
+          return res.status(404).json({
+            message: "Collection not found",
+          });
+        }
+
+        updates.collection = collection;
+      }
+    }
+
+    if (Object.keys(updates).length === 0) {
+      return res.status(400).json({
+        message: "Please provide data to update",
+      });
+    }
 
     const note = await Note.findOneAndUpdate(
       {
         _id: req.params.id,
         user: req.user.id,
       },
-      { title, content, tags, isFavorite },
+      { $set: updates },
       { new: true, runValidators: true }
-    );
+    ).populate("collection", "name color");
 
     if (!note) {
       return res.status(404).json({

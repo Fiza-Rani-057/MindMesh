@@ -1,11 +1,12 @@
 
 const Bookmark = require("../modals/bookmark.js");
+const Collection = require("../modals/Collection.js");
 const Activity = require("../modals/activity.js");
 
 // CREATE BOOKMARK
 const createBookmark = async (req, res) => {
   try {
-    const { title, url, description, tags } = req.body;
+    const { title, url, description, tags, collection } = req.body;
 
     if (!title || !url) {
       return res.status(400).json({
@@ -13,11 +14,25 @@ const createBookmark = async (req, res) => {
       });
     }
 
+    if (collection) {
+      const existingCollection = await Collection.findOne({
+        _id: collection,
+        user: req.user.id,
+      });
+
+      if (!existingCollection) {
+        return res.status(404).json({
+          message: "Collection not found",
+        });
+      }
+    }
+
     const bookmark = await Bookmark.create({
       title,
       url,
       description,
       tags,
+      collection: collection || null,
       user: req.user.id,
     });
 
@@ -42,7 +57,9 @@ const getBookmarks = async (req, res) => {
   try {
     const bookmarks = await Bookmark.find({
       user: req.user.id,
-    }).sort({ createdAt: -1 });
+    })
+      .populate("collection", "name color")
+      .sort({ createdAt: -1 });
 
     res.status(200).json({
       count: bookmarks.length,
@@ -59,7 +76,7 @@ const getBookmark = async (req, res) => {
     const bookmark = await Bookmark.findOne({
       _id: req.params.id,
       user: req.user.id,
-    });
+    }).populate("collection", "name color");
 
     if (!bookmark) {
       return res.status(404).json({
@@ -76,16 +93,49 @@ const getBookmark = async (req, res) => {
 // UPDATE BOOKMARK
 const updateBookmark = async (req, res) => {
   try {
-    const { title, url, description, tags, isFavorite } = req.body;
+    const { title, url, description, tags, isFavorite, collection } = req.body;
+
+    const updates = {};
+
+    if (title !== undefined) updates.title = title;
+    if (url !== undefined) updates.url = url;
+    if (description !== undefined) updates.description = description;
+    if (tags !== undefined) updates.tags = tags;
+    if (isFavorite !== undefined) updates.isFavorite = isFavorite;
+
+    if (collection !== undefined) {
+      if (collection === null || collection === "") {
+        updates.collection = null;
+      } else {
+        const existingCollection = await Collection.findOne({
+          _id: collection,
+          user: req.user.id,
+        });
+
+        if (!existingCollection) {
+          return res.status(404).json({
+            message: "Collection not found",
+          });
+        }
+
+        updates.collection = collection;
+      }
+    }
+
+    if (Object.keys(updates).length === 0) {
+      return res.status(400).json({
+        message: "Please provide data to update",
+      });
+    }
 
     const bookmark = await Bookmark.findOneAndUpdate(
       {
         _id: req.params.id,
         user: req.user.id,
       },
-      { title, url, description, tags, isFavorite },
+      { $set: updates },
       { new: true, runValidators: true }
-    );
+    ).populate("collection", "name color");
 
     if (!bookmark) {
       return res.status(404).json({

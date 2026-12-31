@@ -1,3 +1,4 @@
+
 const mongoose = require("mongoose");
 
 const documentSchema = new mongoose.Schema(
@@ -34,10 +35,18 @@ const documentSchema = new mongoose.Schema(
       required: true,
     },
 
-    tags: [{
-      type: String,
-      trim: true,
-    }],
+    collection: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Collection",
+      default: null,
+    },
+
+    tags: [
+      {
+        type: String,
+        trim: true,
+      },
+    ],
   },
   { timestamps: true }
 );

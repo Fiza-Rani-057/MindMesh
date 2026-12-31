@@ -1,5 +1,6 @@
 
 const mongoose = require("mongoose");
+
 const noteSchema = new mongoose.Schema(
   {
     title: {
@@ -17,6 +18,12 @@ const noteSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
       required: true,
+    },
+
+    collection: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Collection",
+      default: null,
     },
 
     tags: [
