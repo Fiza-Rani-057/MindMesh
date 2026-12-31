@@ -1,4 +1,6 @@
+
 const Bookmark = require("../modals/bookmark.js");
+const Activity = require("../modals/activity.js");
 
 // CREATE BOOKMARK
 const createBookmark = async (req, res) => {
@@ -19,16 +21,21 @@ const createBookmark = async (req, res) => {
       user: req.user.id,
     });
 
+    await Activity.create({
+      user: req.user.id,
+      action: "created",
+      itemType: "bookmark",
+      title: bookmark.title,
+    });
+
     res.status(201).json({
       message: "Bookmark created successfully",
       bookmark,
     });
-
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
 };
-
 
 // GET ALL BOOKMARKS
 const getBookmarks = async (req, res) => {
@@ -41,12 +48,10 @@ const getBookmarks = async (req, res) => {
       count: bookmarks.length,
       bookmarks,
     });
-
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
 };
-
 
 // GET SINGLE BOOKMARK
 const getBookmark = async (req, res) => {
@@ -63,12 +68,10 @@ const getBookmark = async (req, res) => {
     }
 
     res.status(200).json({ bookmark });
-
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
 };
-
 
 // UPDATE BOOKMARK
 const updateBookmark = async (req, res) => {
@@ -90,16 +93,21 @@ const updateBookmark = async (req, res) => {
       });
     }
 
+    await Activity.create({
+      user: req.user.id,
+      action: "updated",
+      itemType: "bookmark",
+      title: bookmark.title,
+    });
+
     res.status(200).json({
       message: "Bookmark updated successfully",
       bookmark,
     });
-
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
 };
-
 
 // DELETE BOOKMARK
 const deleteBookmark = async (req, res) => {
@@ -115,15 +123,20 @@ const deleteBookmark = async (req, res) => {
       });
     }
 
+    await Activity.create({
+      user: req.user.id,
+      action: "deleted",
+      itemType: "bookmark",
+      title: bookmark.title,
+    });
+
     res.status(200).json({
       message: "Bookmark deleted successfully",
     });
-
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
 };
-
 
 module.exports = {
   createBookmark,

@@ -11,7 +11,6 @@ const createNote = async (req, res) => {
         message: "Title and content are required",
       });
     }
-
     const note = await Note.create({
       title,
       content,

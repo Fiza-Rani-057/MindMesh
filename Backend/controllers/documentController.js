@@ -1,5 +1,8 @@
+
 const Document = require("../modals/document.js");
+const Activity = require("../modals/activity.js");
 const fs = require("fs");
+const path = require("path");
 
 // UPLOAD DOCUMENT
 const uploadDocument = async (req, res) => {
@@ -22,11 +25,17 @@ const uploadDocument = async (req, res) => {
       user: req.user.id,
     });
 
+    await Activity.create({
+      user: req.user.id,
+      action: "uploaded",
+      itemType: "document",
+      title: document.title,
+    });
+
     res.status(201).json({
       message: "Document uploaded successfully",
       document,
     });
-
   } catch (error) {
     if (req.file) fs.unlink(req.file.path, () => {});
 
@@ -35,7 +44,6 @@ const uploadDocument = async (req, res) => {
     });
   }
 };
-
 
 // GET ALL DOCUMENTS
 const getDocuments = async (req, res) => {
@@ -48,12 +56,10 @@ const getDocuments = async (req, res) => {
       count: documents.length,
       documents,
     });
-
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
 };
-
 
 // GET SINGLE DOCUMENT
 const getDocument = async (req, res) => {
@@ -70,16 +76,15 @@ const getDocument = async (req, res) => {
     }
 
     res.status(200).json({ document });
-
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
 };
+
 // UPDATE DOCUMENT
 const updateDocument = async (req, res) => {
   try {
     const { title, tags } = req.body;
-
     const updates = {};
 
     if (title !== undefined) {
@@ -117,11 +122,17 @@ const updateDocument = async (req, res) => {
       });
     }
 
+    await Activity.create({
+      user: req.user.id,
+      action: "updated",
+      itemType: "document",
+      title: document.title,
+    });
+
     res.status(200).json({
       message: "Document updated successfully",
       document,
     });
-
   } catch (error) {
     res.status(500).json({
       message: error.message,
@@ -143,7 +154,7 @@ const deleteDocument = async (req, res) => {
       });
     }
 
-    const filePath = require("path").join(
+    const filePath = path.join(
       __dirname,
       "../",
       document.filePath.replace(/^\/+/, "")
@@ -153,20 +164,25 @@ const deleteDocument = async (req, res) => {
       fs.unlinkSync(filePath);
     }
 
+    await Activity.create({
+      user: req.user.id,
+      action: "deleted",
+      itemType: "document",
+      title: document.title,
+    });
+
     res.status(200).json({
       message: "Document deleted successfully",
     });
-
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
 };
-
 
 module.exports = {
   uploadDocument,
   getDocuments,
   getDocument,
   deleteDocument,
-  updateDocument
+  updateDocument,
 };
