@@ -1,3 +1,4 @@
+
 const Note = require("../modals/note.js");
 const Collection = require("../modals/Collection.js");
 const Activity = require("../modals/activity.js");
@@ -55,7 +56,7 @@ const getNotes = async (req, res) => {
   try {
     const notes = await Note.find({
       user: req.user.id,
-      isArchived: false,
+      isArchived: { $ne: true },
     })
       .populate("collectionId", "name color")
       .sort({ createdAt: -1 });
@@ -75,7 +76,7 @@ const getNote = async (req, res) => {
     const note = await Note.findOne({
       _id: req.params.id,
       user: req.user.id,
-      isArchived: false,
+      isArchived: { $ne: true },
     }).populate("collectionId", "name color");
 
     if (!note) {
@@ -131,7 +132,7 @@ const updateNote = async (req, res) => {
       {
         _id: req.params.id,
         user: req.user.id,
-        isArchived: false,
+        isArchived: { $ne: true },
       },
       { $set: updates },
       { new: true, runValidators: true }
@@ -195,7 +196,7 @@ const archiveNote = async (req, res) => {
       {
         _id: req.params.id,
         user: req.user.id,
-        isArchived: false,
+        isArchived: { $ne: true },
       },
       {
         $set: {
@@ -295,7 +296,7 @@ const getRelatedNotes = async (req, res) => {
     const currentNote = await Note.findOne({
       _id: id,
       user: req.user.id,
-      isArchived: false,
+      isArchived: { $ne: true },
     });
 
     if (!currentNote) {

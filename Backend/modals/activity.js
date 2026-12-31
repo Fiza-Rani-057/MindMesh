@@ -19,6 +19,8 @@ const activitySchema = new mongoose.Schema(
         "uploaded",
         "favorited",
         "unfavorited",
+        "archived",
+        "restored",
       ],
     },
 
@@ -31,7 +33,7 @@ const activitySchema = new mongoose.Schema(
         "document",
         "collection",
         "tag",
-        "journal"
+        "journal",
       ],
     },
 
@@ -45,3 +47,4 @@ const activitySchema = new mongoose.Schema(
 );
 
 module.exports = mongoose.model("Activity", activitySchema);
+
