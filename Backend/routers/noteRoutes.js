@@ -12,6 +12,9 @@ const {
   archiveNote,
   getArchivedNotes,
   restoreNote,
+  linkNotes,
+unlinkNotes,
+getLinkedNotes,
 } = require("../controllers/noteControllers");
 
 const authMiddleware = require("../middleware/authMiddleware");
@@ -45,5 +48,8 @@ router.put("/:id", updateNote);
 
 // Delete Note
 router.delete("/:id", deleteNote);
-
+// Manual Note Linking
+router.post("/:id/links/:relatedId", linkNotes);
+router.delete("/:id/links/:relatedId", unlinkNotes);
+router.get("/:id/links", getLinkedNotes);
 module.exports = router;

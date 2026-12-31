@@ -1,3 +1,4 @@
+
 const mongoose = require("mongoose");
 
 const noteSchema = new mongoose.Schema(
@@ -18,6 +19,7 @@ const noteSchema = new mongoose.Schema(
       ref: "User",
       required: true,
     },
+
     isArchived: {
       type: Boolean,
       default: false,
@@ -27,6 +29,7 @@ const noteSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+
     collectionId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Collection",
@@ -44,8 +47,16 @@ const noteSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+
+    // Manually linked notes
+    relatedNotes: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Note",
+      },
+    ],
   },
-  { timestamps: true },
+  { timestamps: true }
 );
 
 module.exports = mongoose.model("Note", noteSchema);

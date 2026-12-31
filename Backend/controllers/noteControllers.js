@@ -348,6 +348,128 @@ const getRelatedNotes = async (req, res) => {
   }
 };
 
+// LINK NOTES
+const linkNotes = async (req, res) => {
+  try {
+    const { id, relatedId } = req.params;
+
+    if (id === relatedId) {
+      return res.status(400).json({
+        message: "A note cannot be linked to itself",
+      });
+    }
+
+    const note = await Note.findOne({
+      _id: id,
+      user: req.user.id,
+      isArchived: { $ne: true },
+    });
+
+    const relatedNote = await Note.findOne({
+      _id: relatedId,
+      user: req.user.id,
+      isArchived: { $ne: true },
+    });
+
+    if (!note || !relatedNote) {
+      return res.status(404).json({
+        message: "Note or related note not found",
+      });
+    }
+
+    await Note.findByIdAndUpdate(id, {
+      $addToSet: { relatedNotes: relatedId },
+    });
+
+    await Note.findByIdAndUpdate(relatedId, {
+      $addToSet: { relatedNotes: id },
+    });
+
+    const updatedNote = await Note.findById(id)
+      .populate("relatedNotes", "title content tags");
+
+    res.status(200).json({
+      message: "Notes linked successfully",
+      note: updatedNote,
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// UNLINK NOTES
+const unlinkNotes = async (req, res) => {
+  try {
+    const { id, relatedId } = req.params;
+
+    const note = await Note.findOne({
+      _id: id,
+      user: req.user.id,
+    });
+
+    const relatedNote = await Note.findOne({
+      _id: relatedId,
+      user: req.user.id,
+    });
+
+    if (!note || !relatedNote) {
+      return res.status(404).json({
+        message: "Note or related note not found",
+      });
+    }
+
+    await Note.findByIdAndUpdate(id, {
+      $pull: { relatedNotes: relatedId },
+    });
+
+    await Note.findByIdAndUpdate(relatedId, {
+      $pull: { relatedNotes: id },
+    });
+
+    res.status(200).json({
+      message: "Notes unlinked successfully",
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// GET MANUALLY LINKED NOTES
+const getLinkedNotes = async (req, res) => {
+  try {
+    const note = await Note.findOne({
+      _id: req.params.id,
+      user: req.user.id,
+      isArchived: { $ne: true },
+    }).populate({
+      path: "relatedNotes",
+      match: {
+        user: req.user.id,
+        isArchived: { $ne: true },
+      },
+      select: "title content tags collectionId",
+      populate: {
+        path: "collectionId",
+        select: "name color",
+      },
+    });
+
+    if (!note) {
+      return res.status(404).json({
+        message: "Note not found",
+      });
+    }
+
+    res.status(200).json({
+      count: note.relatedNotes.length,
+      linkedNotes: note.relatedNotes,
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+
 // EXPORT CONTROLLERS
 module.exports = {
   createNote,
@@ -359,4 +481,7 @@ module.exports = {
   archiveNote,
   getArchivedNotes,
   restoreNote,
+  linkNotes,
+  unlinkNotes,
+  getLinkedNotes,
 };
