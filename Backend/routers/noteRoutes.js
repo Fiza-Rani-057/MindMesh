@@ -8,6 +8,7 @@ const {
   getNote,
   updateNote,
   deleteNote,
+  getRelatedNotes,
 } = require("../controllers/noteControllers");
 
 const authMiddleware = require("../middleware/authMiddleware");
@@ -30,4 +31,5 @@ router.put("/:id", updateNote);
 // Delete Note
 router.delete("/:id", deleteNote);
 
+router.get("/:id/related", authMiddleware, getRelatedNotes);
 module.exports = router;

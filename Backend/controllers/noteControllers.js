@@ -186,10 +186,70 @@ const deleteNote = async (req, res) => {
   }
 };
 
+// RELATED NOTES
+const getRelatedNotes = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const currentNote = await Note.findOne({
+      _id: id,
+      user: req.user.id,
+    });
+
+    if (!currentNote) {
+      return res.status(404).json({
+        message: "Note not found",
+      });
+    }
+
+    const conditions = [];
+
+    if (currentNote.tags && currentNote.tags.length > 0) {
+      conditions.push({
+        tags: { $in: currentNote.tags },
+      });
+    }
+
+    if (currentNote.collectionId) {
+      conditions.push({
+        collectionId: currentNote.collectionId,
+      });
+    }
+
+    if (conditions.length === 0) {
+      return res.status(200).json({
+        message: "No related notes found",
+        count: 0,
+        relatedNotes: [],
+      });
+    }
+
+    const relatedNotes = await Note.find({
+      user: req.user.id,
+      _id: { $ne: currentNote._id },
+      $or: conditions,
+    })
+      .populate("collectionId", "name color")
+      .sort({ updatedAt: -1 });
+
+    res.status(200).json({
+      message: "Related notes fetched successfully",
+      count: relatedNotes.length,
+      relatedNotes,
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+};
+
+// EXPORT CONTROLLERS
 module.exports = {
   createNote,
   getNotes,
   getNote,
   updateNote,
   deleteNote,
+  getRelatedNotes,
 };

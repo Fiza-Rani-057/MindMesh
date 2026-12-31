@@ -16,6 +16,7 @@ const dashboardRoutes = require("./routers/dashboardRoutes.js");
 const connectDB = require("./config/db.js");
 const authRoutes = require("./routers/authRoute.js");
 const adminRoutes = require("./routers/adminRoute.js");
+const knowledgeGraphRoutes = require("./routers/KnowledgeRoute.js");
 
 dotenv.config();
 
@@ -48,6 +49,7 @@ app.use("/api/activities", activityRoutes);
 app.use("/api/profile", profileRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/knowledge-graph", knowledgeGraphRoutes);
 // Default route
 app.get("/", (req, res) => {
     res.send("MindMesh API is running!");
