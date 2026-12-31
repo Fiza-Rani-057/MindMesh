@@ -1,4 +1,3 @@
-
 const Note = require("../modals/note.js");
 const Collection = require("../modals/Collection.js");
 const Activity = require("../modals/activity.js");
@@ -51,11 +50,12 @@ const createNote = async (req, res) => {
   }
 };
 
-// GET ALL NOTES
+// GET ALL ACTIVE NOTES
 const getNotes = async (req, res) => {
   try {
     const notes = await Note.find({
       user: req.user.id,
+      isArchived: false,
     })
       .populate("collectionId", "name color")
       .sort({ createdAt: -1 });
@@ -75,6 +75,7 @@ const getNote = async (req, res) => {
     const note = await Note.findOne({
       _id: req.params.id,
       user: req.user.id,
+      isArchived: false,
     }).populate("collectionId", "name color");
 
     if (!note) {
@@ -130,6 +131,7 @@ const updateNote = async (req, res) => {
       {
         _id: req.params.id,
         user: req.user.id,
+        isArchived: false,
       },
       { $set: updates },
       { new: true, runValidators: true }
@@ -186,6 +188,105 @@ const deleteNote = async (req, res) => {
   }
 };
 
+// ARCHIVE NOTE
+const archiveNote = async (req, res) => {
+  try {
+    const note = await Note.findOneAndUpdate(
+      {
+        _id: req.params.id,
+        user: req.user.id,
+        isArchived: false,
+      },
+      {
+        $set: {
+          isArchived: true,
+          archivedAt: new Date(),
+        },
+      },
+      { new: true }
+    );
+
+    if (!note) {
+      return res.status(404).json({
+        message: "Active note not found",
+      });
+    }
+
+    await Activity.create({
+      user: req.user.id,
+      action: "archived",
+      itemType: "note",
+      title: note.title,
+    });
+
+    res.status(200).json({
+      message: "Note archived successfully",
+      note,
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// GET ARCHIVED NOTES
+const getArchivedNotes = async (req, res) => {
+  try {
+    const notes = await Note.find({
+      user: req.user.id,
+      isArchived: true,
+    })
+      .populate("collectionId", "name color")
+      .sort({ archivedAt: -1 });
+
+    res.status(200).json({
+      count: notes.length,
+      notes,
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// RESTORE NOTE
+const restoreNote = async (req, res) => {
+  try {
+    const note = await Note.findOneAndUpdate(
+      {
+        _id: req.params.id,
+        user: req.user.id,
+        isArchived: true,
+      },
+      {
+        $set: {
+          isArchived: false,
+          archivedAt: null,
+        },
+      },
+      { new: true }
+    );
+
+    if (!note) {
+      return res.status(404).json({
+        message: "Archived note not found",
+      });
+    }
+
+    await Activity.create({
+      user: req.user.id,
+      action: "restored",
+      itemType: "note",
+      title: note.title,
+    });
+
+    res.status(200).json({
+      message: "Note restored successfully",
+      note,
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
 // RELATED NOTES
 const getRelatedNotes = async (req, res) => {
   try {
@@ -194,6 +295,7 @@ const getRelatedNotes = async (req, res) => {
     const currentNote = await Note.findOne({
       _id: id,
       user: req.user.id,
+      isArchived: false,
     });
 
     if (!currentNote) {
@@ -227,6 +329,7 @@ const getRelatedNotes = async (req, res) => {
     const relatedNotes = await Note.find({
       user: req.user.id,
       _id: { $ne: currentNote._id },
+      isArchived: { $ne: true },
       $or: conditions,
     })
       .populate("collectionId", "name color")
@@ -252,4 +355,7 @@ module.exports = {
   updateNote,
   deleteNote,
   getRelatedNotes,
+  archiveNote,
+  getArchivedNotes,
+  restoreNote,
 };

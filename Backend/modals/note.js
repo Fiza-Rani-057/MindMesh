@@ -18,7 +18,15 @@ const noteSchema = new mongoose.Schema(
       ref: "User",
       required: true,
     },
+    isArchived: {
+      type: Boolean,
+      default: false,
+    },
 
+    archivedAt: {
+      type: Date,
+      default: null,
+    },
     collectionId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Collection",

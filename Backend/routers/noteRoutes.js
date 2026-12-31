@@ -1,4 +1,3 @@
-
 const express = require("express");
 const router = express.Router();
 
@@ -9,6 +8,9 @@ const {
   updateNote,
   deleteNote,
   getRelatedNotes,
+  archiveNote,
+  getArchivedNotes,
+  restoreNote,
 } = require("../controllers/noteControllers");
 
 const authMiddleware = require("../middleware/authMiddleware");
@@ -31,5 +33,8 @@ router.put("/:id", updateNote);
 // Delete Note
 router.delete("/:id", deleteNote);
 
+router.patch("/:id/archive", archiveNote);
+router.get("/archived", getArchivedNotes);
+router.patch("/:id/restore", restoreNote);
 router.get("/:id/related", authMiddleware, getRelatedNotes);
 module.exports = router;
