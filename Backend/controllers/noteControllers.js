@@ -1,5 +1,6 @@
-
 const Note = require("../modals/note.js");
+const Activity = require("../modals/activity.js");
+
 // CREATE NOTE
 const createNote = async (req, res) => {
   try {
@@ -18,16 +19,21 @@ const createNote = async (req, res) => {
       user: req.user.id,
     });
 
+    await Activity.create({
+      user: req.user.id,
+      action: "created",
+      itemType: "note",
+      title: note.title,
+    });
+
     res.status(201).json({
       message: "Note created successfully",
       note,
     });
-
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
 };
-
 
 // GET ALL NOTES
 const getNotes = async (req, res) => {
@@ -40,12 +46,10 @@ const getNotes = async (req, res) => {
       count: notes.length,
       notes,
     });
-
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
 };
-
 
 // GET SINGLE NOTE
 const getNote = async (req, res) => {
@@ -62,12 +66,10 @@ const getNote = async (req, res) => {
     }
 
     res.status(200).json({ note });
-
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
 };
-
 
 // UPDATE NOTE
 const updateNote = async (req, res) => {
@@ -89,16 +91,21 @@ const updateNote = async (req, res) => {
       });
     }
 
+    await Activity.create({
+      user: req.user.id,
+      action: "updated",
+      itemType: "note",
+      title: note.title,
+    });
+
     res.status(200).json({
       message: "Note updated successfully",
       note,
     });
-
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
 };
-
 
 // DELETE NOTE
 const deleteNote = async (req, res) => {
@@ -114,15 +121,20 @@ const deleteNote = async (req, res) => {
       });
     }
 
+    await Activity.create({
+      user: req.user.id,
+      action: "deleted",
+      itemType: "note",
+      title: note.title,
+    });
+
     res.status(200).json({
       message: "Note deleted successfully",
     });
-
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
 };
-
 
 module.exports = {
   createNote,
