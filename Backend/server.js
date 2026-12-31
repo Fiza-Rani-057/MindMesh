@@ -7,6 +7,7 @@ const noteRoutes = require("./routers/noteRoutes.js");
 const bookmarkRoutes = require("./routers/bookmarkRoutes");
 const documentRoutes = require("./routers/documentRoute.js");
 const collectionRoutes = require("./routers/collectionRoute");
+const tagRoutes = require("./routers/TagRouters.js");
 
 const connectDB = require("./config/db.js");
 const authRoutes = require("./routers/authRoute.js");
@@ -32,6 +33,7 @@ app.use(cookieParser());
 // Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/notes", noteRoutes);
+app.use("/api/tags", tagRoutes);
 app.use("/api/bookmarks", bookmarkRoutes);
 app.use("/api/documents", documentRoutes);
 app.use("/api/collections", collectionRoutes);
